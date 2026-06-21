@@ -16,6 +16,8 @@ from app.api.routes.transactions import (
     journal_entries_router, purchase_bills_router, debit_notes_router,
     customs_export_router
 )
+from app.api.routes.hrm import router as hrm_router
+from app.api.routes.ats import router as ats_router
 
 app = FastAPI(
     title="CargoZen API",
@@ -62,6 +64,8 @@ app.include_router(journal_entries_router, prefix=PREFIX)
 app.include_router(purchase_bills_router, prefix=PREFIX)
 app.include_router(debit_notes_router, prefix=PREFIX)
 app.include_router(customs_export_router, prefix=PREFIX)
+app.include_router(hrm_router, prefix=PREFIX)
+app.include_router(ats_router, prefix=PREFIX)
 
 
 @app.get("/")
@@ -84,6 +88,12 @@ async def startup_info():
     _check_database(log)
 
 
+def _normalize_db_row(row: dict | None) -> dict | None:
+    if not row:
+        return None
+    return {k.lower(): v for k, v in row.items()}
+
+
 def _check_database(log):
     """Read-only check: verify tables, roles, and admin user exist."""
     from app.core.security import verify_password
@@ -102,6 +112,7 @@ def _check_database(log):
     # Check roles
     try:
         row = execute_one("SELECT COUNT(*) AS cnt FROM roles")
+        row = _normalize_db_row(row)
         cnt = int(row["cnt"]) if row else 0
         if cnt > 0:
             print(f"  [OK] Roles: {cnt} found")
@@ -117,6 +128,7 @@ def _check_database(log):
         user = execute_one(
             "SELECT user_id, username, password_hash FROM users WHERE username = 'admin'"
         )
+        user = _normalize_db_row(user)
         if user:
             stored_hash = user.get("password_hash", "")
             if stored_hash and verify_password("Admin@123", stored_hash):

@@ -519,6 +519,142 @@ class PurchaseBillResponse(PurchaseBillBase):
 
 
 # ========================
+# HRM schemas
+# ========================
+class EmployeeBase(BaseModel):
+    employee_code: str
+    first_name: str
+    last_name: str
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    department: Optional[str] = None
+    role: Optional[str] = None
+    manager_id: Optional[int] = None
+    date_of_joining: Optional[str] = None
+    status: str = 'ACTIVE'
+    is_active: bool = True
+
+
+class EmployeeCreate(EmployeeBase):
+    pass
+
+
+class EmployeeUpdate(EmployeeBase):
+    employee_code: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+
+
+class EmployeeResponse(EmployeeBase):
+    employee_id: int
+    manager_name: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class AssetBase(BaseModel):
+    asset_code: str
+    asset_name: str
+    asset_type: Optional[str] = None
+    serial_number: Optional[str] = None
+    assigned_to: Optional[int] = None
+    status: str = 'AVAILABLE'
+    purchase_date: Optional[str] = None
+    is_active: bool = True
+
+
+class AssetCreate(AssetBase):
+    pass
+
+
+class AssetUpdate(AssetBase):
+    asset_code: Optional[str] = None
+    asset_name: Optional[str] = None
+
+
+class AssetResponse(AssetBase):
+    asset_id: int
+    assigned_to_name: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class AbsenceBase(BaseModel):
+    employee_id: int
+    leave_type: str
+    start_date: str
+    end_date: str
+    status: str = 'PENDING'
+    reason: Optional[str] = None
+
+
+class AbsenceCreate(AbsenceBase):
+    pass
+
+
+class AbsenceUpdate(AbsenceBase):
+    leave_type: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+
+
+class AbsenceResponse(AbsenceBase):
+    absence_id: int
+    employee_name: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class ExpenseBase(BaseModel):
+    expense_no: str
+    employee_id: int
+    expense_type: str
+    expense_date: str
+    amount: float
+    currency: str = 'USD'
+    status: str = 'PENDING'
+    description: Optional[str] = None
+
+
+class ExpenseCreate(ExpenseBase):
+    pass
+
+
+class ExpenseUpdate(ExpenseBase):
+    expense_no: Optional[str] = None
+    expense_type: Optional[str] = None
+    expense_date: Optional[str] = None
+    amount: Optional[float] = None
+
+
+class ExpenseResponse(ExpenseBase):
+    expense_id: int
+    employee_name: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class TimeSheetBase(BaseModel):
+    timesheet_no: str
+    employee_id: int
+    week_start: str
+    submitted_date: Optional[str] = None
+    status: str = 'DRAFT'
+    notes: Optional[str] = None
+
+
+class TimeSheetCreate(TimeSheetBase):
+    pass
+
+
+class TimeSheetUpdate(TimeSheetBase):
+    timesheet_no: Optional[str] = None
+    week_start: Optional[str] = None
+
+
+class TimeSheetResponse(TimeSheetBase):
+    timesheet_id: int
+    employee_name: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+# ========================
 # Advanced Filter schemas
 # ========================
 class FilterRule(BaseModel):
@@ -547,3 +683,137 @@ class ColumnConfig(BaseModel):
 class ColumnPrefRequest(BaseModel):
     module_key: str
     column_config: ColumnConfig
+
+
+# ========================
+# ATS schemas
+# ========================
+class JobBase(BaseModel):
+    job_code: str
+    title: str
+    department: Optional[str] = None
+    location: Optional[str] = None
+    description: Optional[str] = None
+    employment_type: Optional[str] = None
+    posted_date: Optional[str] = None
+    closing_date: Optional[str] = None
+    status: str = 'OPEN'
+
+
+class JobCreate(JobBase):
+    pass
+
+
+class JobUpdate(JobBase):
+    title: Optional[str] = None
+
+
+class JobResponse(JobBase):
+    job_id: int
+    created_at: Optional[datetime] = None
+
+
+class CandidateBase(BaseModel):
+    first_name: str
+    last_name: str
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    resume_url: Optional[str] = None
+    profile: Optional[dict] = None
+    status: str = 'APPLIED'
+
+
+class CandidateCreate(CandidateBase):
+    pass
+
+
+class CandidateUpdate(CandidateBase):
+    first_name: Optional[str] = None
+
+
+class CandidateResponse(CandidateBase):
+    candidate_id: int
+    created_at: Optional[datetime] = None
+
+
+class ApplicationBase(BaseModel):
+    job_id: int
+    candidate_id: int
+    stage: Optional[str] = 'APPLIED'
+    score: Optional[float] = None
+    notes: Optional[str] = None
+
+
+class ApplicationCreate(ApplicationBase):
+    pass
+
+
+class ApplicationUpdate(BaseModel):
+    job_id: Optional[int] = None
+    candidate_id: Optional[int] = None
+    stage: Optional[str] = None
+    score: Optional[float] = None
+    notes: Optional[str] = None
+    status: Optional[str] = None
+
+
+class ApplicationResponse(ApplicationBase):
+    application_id: int
+    applied_date: Optional[datetime] = None
+
+
+class InterviewBase(BaseModel):
+    application_id: int
+    scheduled_at: Optional[str] = None
+    interviewer_id: Optional[int] = None
+    mode: Optional[str] = None
+    location: Optional[str] = None
+    outcome: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class InterviewCreate(InterviewBase):
+    pass
+
+
+class InterviewUpdate(BaseModel):
+    application_id: Optional[int] = None
+    scheduled_at: Optional[str] = None
+    interviewer_id: Optional[int] = None
+    mode: Optional[str] = None
+    location: Optional[str] = None
+    outcome: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class InterviewResponse(InterviewBase):
+    interview_id: int
+    created_at: Optional[datetime] = None
+
+
+class OfferBase(BaseModel):
+    application_id: int
+    offer_date: Optional[str] = None
+    salary: Optional[float] = None
+    currency: str = 'USD'
+    status: str = 'PENDING'
+    accepted_at: Optional[str] = None
+
+
+class OfferCreate(OfferBase):
+    pass
+
+
+class OfferUpdate(BaseModel):
+    application_id: Optional[int] = None
+    offer_date: Optional[str] = None
+    salary: Optional[float] = None
+    currency: Optional[str] = None
+    status: Optional[str] = None
+    accepted_at: Optional[str] = None
+
+
+class OfferResponse(OfferBase):
+    offer_id: int
+    created_at: Optional[datetime] = None
+

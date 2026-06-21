@@ -7,4 +7,5 @@ pydantic
 pydantic-settings
 python-multipart
 python-dotenv
+email-validator
 pytz

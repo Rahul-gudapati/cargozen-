@@ -16,7 +16,7 @@ if not DATABASE_URL:
     exit(1)
 
 print(f"Connecting to database...")
-conn = psycopg2.connect(DATABASE_URL)
+conn = psycopg2.connect(DATABASE_URL, sslmode="require")
 conn.autocommit = False
 cur = conn.cursor()
 
@@ -540,6 +540,85 @@ CREATE TABLE IF NOT EXISTS customs_export (
     created_at      TIMESTAMP DEFAULT NOW(),
     updated_at      TIMESTAMP DEFAULT NOW()
 )""", "CREATE customs_export")
+
+run("""
+CREATE TABLE IF NOT EXISTS employees (
+    employee_id     SERIAL PRIMARY KEY,
+    employee_code   VARCHAR(50) NOT NULL UNIQUE,
+    first_name      VARCHAR(100) NOT NULL,
+    last_name       VARCHAR(100) NOT NULL,
+    email           VARCHAR(255),
+    phone           VARCHAR(50),
+    department      VARCHAR(100),
+    role            VARCHAR(100),
+    manager_id      INTEGER REFERENCES employees(employee_id),
+    date_of_joining DATE,
+    status          VARCHAR(50) DEFAULT 'ACTIVE',
+    is_active       BOOLEAN DEFAULT TRUE,
+    created_by      INTEGER,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+)""", "CREATE employees")
+
+run("""
+CREATE TABLE IF NOT EXISTS assets (
+    asset_id        SERIAL PRIMARY KEY,
+    asset_code      VARCHAR(50) NOT NULL UNIQUE,
+    asset_name      VARCHAR(255) NOT NULL,
+    asset_type      VARCHAR(100),
+    serial_number   VARCHAR(100),
+    assigned_to     INTEGER REFERENCES employees(employee_id),
+    status          VARCHAR(50) DEFAULT 'AVAILABLE',
+    purchase_date   DATE,
+    is_active       BOOLEAN DEFAULT TRUE,
+    created_by      INTEGER,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+)""", "CREATE assets")
+
+run("""
+CREATE TABLE IF NOT EXISTS employee_absences (
+    absence_id      SERIAL PRIMARY KEY,
+    employee_id     INTEGER REFERENCES employees(employee_id),
+    leave_type      VARCHAR(100) NOT NULL,
+    start_date      DATE NOT NULL,
+    end_date        DATE NOT NULL,
+    status          VARCHAR(50) DEFAULT 'PENDING',
+    reason          VARCHAR(500),
+    created_by      INTEGER,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+)""", "CREATE employee_absences")
+
+run("""
+CREATE TABLE IF NOT EXISTS employee_expenses (
+    expense_id      SERIAL PRIMARY KEY,
+    expense_no      VARCHAR(100) NOT NULL UNIQUE,
+    employee_id     INTEGER REFERENCES employees(employee_id),
+    expense_type    VARCHAR(100) NOT NULL,
+    expense_date    DATE NOT NULL,
+    amount          NUMERIC(18,2) NOT NULL,
+    currency        VARCHAR(10) DEFAULT 'USD',
+    status          VARCHAR(50) DEFAULT 'PENDING',
+    description     VARCHAR(500),
+    created_by      INTEGER,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+)""", "CREATE employee_expenses")
+
+run("""
+CREATE TABLE IF NOT EXISTS time_sheets (
+    timesheet_id    SERIAL PRIMARY KEY,
+    timesheet_no    VARCHAR(100) NOT NULL UNIQUE,
+    employee_id     INTEGER REFERENCES employees(employee_id),
+    week_start      DATE NOT NULL,
+    submitted_date  DATE,
+    status          VARCHAR(50) DEFAULT 'DRAFT',
+    notes           VARCHAR(1000),
+    created_by      INTEGER,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+)""", "CREATE time_sheets")
 
 conn.commit()
 

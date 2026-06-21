@@ -6,6 +6,17 @@ import AppLayout from '@/components/layout/AppLayout'
 // Lazy load all pages
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'))
+const EmployeesPage = lazy(() => import('@/pages/hr/EmployeesPage'))
+const AbsenceManagementPage = lazy(() => import('@/pages/hr/AbsenceManagementPage'))
+const AssetManagementPage = lazy(() => import('@/pages/hr/AssetManagementPage'))
+const ExpensesPage = lazy(() => import('@/pages/hr/ExpensesPage'))
+const TimeSheetsPage = lazy(() => import('@/pages/hr/TimeSheetsPage'))
+const ESSPage = lazy(() => import('@/pages/hr/ESSPage'))
+const InstructionsPage = lazy(() => import('@/pages/hr/InstructionsPage'))
+// ATS pages
+const JobsPage = lazy(() => import('@/pages/ats/JobsPage'))
+const CandidatesPage = lazy(() => import('@/pages/ats/CandidatesPage'))
+const PipelinePage = lazy(() => import('@/pages/ats/PipelinePage'))
 
 // Administration pages
 const OrganizationsPage = lazy(() => import('@/pages/administration/organizations/OrganizationsPage'))
@@ -83,6 +94,16 @@ const router = createBrowserRouter([
           { path: '/transactions/debit-notes', element: <Suspense fallback={<LoadingFallback />}><DebitNotesPage /></Suspense> },
           { path: '/transactions/purchase-bills', element: <Suspense fallback={<LoadingFallback />}><PurchaseBillsPage /></Suspense> },
           { path: '/transactions/customs-export', element: <Suspense fallback={<LoadingFallback />}><CustomsExportPage /></Suspense> },
+          { path: '/hr/employees', element: <Suspense fallback={<LoadingFallback />}><EmployeesPage /></Suspense> },
+          { path: '/hr/absence-management', element: <Suspense fallback={<LoadingFallback />}><AbsenceManagementPage /></Suspense> },
+          { path: '/hr/asset-management', element: <Suspense fallback={<LoadingFallback />}><AssetManagementPage /></Suspense> },
+          { path: '/hr/expenses', element: <Suspense fallback={<LoadingFallback />}><ExpensesPage /></Suspense> },
+          { path: '/hr/time-sheets', element: <Suspense fallback={<LoadingFallback />}><TimeSheetsPage /></Suspense> },
+          { path: '/hr/ess', element: <Suspense fallback={<LoadingFallback />}><ESSPage /></Suspense> },
+          { path: '/hr/instructions', element: <Suspense fallback={<LoadingFallback />}><InstructionsPage /></Suspense> },
+          { path: '/ats/jobs', element: <Suspense fallback={<LoadingFallback />}><JobsPage /></Suspense> },
+          { path: '/ats/candidates', element: <Suspense fallback={<LoadingFallback />}><CandidatesPage /></Suspense> },
+          { path: '/ats/pipeline', element: <Suspense fallback={<LoadingFallback />}><PipelinePage /></Suspense> },
           { path: '/reports', element: <Suspense fallback={<LoadingFallback />}><ReportsPage /></Suspense> },
           { path: '/tools', element: <Suspense fallback={<LoadingFallback />}><ToolsPage /></Suspense> },
           { path: '*', element: <Navigate to="/" replace /> },

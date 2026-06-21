@@ -1,6 +1,6 @@
 # 🚢 CargoZen — Freight & Logistics Management System
 
-A full-stack enterprise freight management system built with **React.js**, **FastAPI**, and **Snowflake**.
+A full-stack enterprise freight management system built with **React.js**, **FastAPI**, and **PostgreSQL / Supabase**.
 
 ---
 
@@ -10,7 +10,7 @@ A full-stack enterprise freight management system built with **React.js**, **Fas
 cargozen/
 ├── frontend/          # React.js + TypeScript + Vite + Tailwind CSS
 ├── backend/           # FastAPI (Python) middleware
-├── database/          # Snowflake SQL schemas & seed data
+├── database/          # SQL schemas & seed data
 └── docker-compose.yml # Docker orchestration
 ```
 
@@ -19,7 +19,7 @@ cargozen/
 |-------|-----------|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, React Hook Form, Lucide React |
 | Middleware | FastAPI, Python 3.11, Pydantic v2, Python-Jose (JWT), Passlib (bcrypt) |
-| Backend | Snowflake SQL (CARGOZEN_DB) |
+| Backend | PostgreSQL / Supabase-compatible SQL |
 | Auth | JWT (access token 30min + refresh token 24h) |
 
 ---
@@ -65,16 +65,16 @@ cargozen/
 ### Prerequisites
 - Node.js 20+
 - Python 3.11+
-- Snowflake account
+- PostgreSQL or Supabase-compatible database
 - Git
 
 ### 1. Database Setup
 
-Run the SQL scripts in Snowflake (in order):
-```sql
--- In your Snowflake Worksheet:
--- 1. Execute: database/01_schema.sql
--- 2. Execute: database/02_seed_data.sql
+Use the backend setup script to create tables and seed initial data:
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+python setup_db.py
 ```
 
 ### 2. Backend Setup
@@ -84,7 +84,7 @@ cd backend
 
 # Copy and configure environment
 Copy-Item .env.example .env
-# Edit .env with your Snowflake credentials and JWT secret
+# Edit .env with your DATABASE_URL and JWT secret
 
 # Create virtual environment
 python -m venv venv
@@ -92,6 +92,9 @@ python -m venv venv
 
 # Install dependencies
 pip install -r requirements.txt
+
+# Run database setup
+python setup_db.py
 
 # Start the API server
 uvicorn app.main:app --reload --port 8000
@@ -123,6 +126,16 @@ cp backend/.env.example backend/.env
 docker-compose up --build
 ```
 
+### 5. Local Postgres Development
+
+If you want to run the backend locally with a PostgreSQL container instead of a remote database, use the local Compose override:
+
+```bash
+docker-compose -f docker-compose.yml -f docker-compose.local.yml up --build
+```
+
+This starts a local Postgres database and configures the backend to connect to it automatically.
+
 ---
 
 ## 🔐 Authentication
@@ -144,42 +157,42 @@ On refresh failure → redirect to /login
 
 ---
 
-## 🗄️ Snowflake Database Structure
+## 🗄️ Database Structure
 
 ```
-CARGOZEN_DB
-├── AUTH schema
-│   ├── USERS
-│   ├── ROLES
-│   ├── ROLE_PERMISSIONS
-│   ├── USER_COLUMN_PREFS
-│   └── TOKEN_BLACKLIST
-├── ADMIN schema
-│   ├── ORGANIZATION_GROUPS
-│   ├── ORGANIZATIONS
-│   ├── AIRLINES
-│   ├── SHIPPING_LINES
-│   ├── ACCOUNTS
-│   ├── CHARGE_MASTER
-│   ├── DEFAULT_CHARGES
-│   ├── BUSINESS_DIMENSIONS
-│   ├── COMMODITIES
-│   ├── SYSTEM_SETTINGS
-│   ├── VENDOR_CONTRACTS
-│   ├── VENDOR_CONTRACT_RATES
-│   └── CUSTOM_CLEARING_SETUP
-└── TXN schema
-    ├── IMPORT_JOBS
-    ├── JOB_CHARGES
-    ├── BANK_PAYMENTS
-    ├── PAYMENT_ALLOCATIONS
-    ├── BANK_RECEIPTS
-    ├── JOURNAL_ENTRIES
-    ├── JOURNAL_LINES
-    ├── GENERAL_DEBIT_NOTES
-    ├── PURCHASE_BILLS
-    ├── PURCHASE_BILL_LINES
-    └── CUSTOMS_EXPORT
+cargozen database
+├── AUTH tables
+│   ├── users
+│   ├── roles
+│   ├── role_permissions
+│   ├── user_column_prefs
+│   └── token_blacklist
+├── ADMIN tables
+│   ├── organization_groups
+│   ├── organizations
+│   ├── airlines
+│   ├── shipping_lines
+│   ├── accounts
+│   ├── charge_master
+│   ├── default_charges
+│   ├── business_dimensions
+│   ├── commodities
+│   ├── system_settings
+│   ├── vendor_contracts
+│   ├── vendor_contract_rates
+│   └── custom_clearing_setup
+└── TXN tables
+    ├── import_jobs
+    ├── job_charges
+    ├── bank_payments
+    ├── payment_allocations
+    ├── bank_receipts
+    ├── journal_entries
+    ├── journal_lines
+    ├── general_debit_notes
+    ├── purchase_bills
+    ├── purchase_bill_lines
+    └── customs_export
 ```
 
 ---
@@ -250,18 +263,17 @@ GET    /api/reports/ar-aging               # AP aging
 
 ### Backend (.env)
 ```env
-SNOWFLAKE_ACCOUNT=your_account.region
-SNOWFLAKE_USER=your_user
-SNOWFLAKE_PASSWORD=your_password
-SNOWFLAKE_WAREHOUSE=CARGOZEN_WH
-SNOWFLAKE_DATABASE=CARGOZEN_DB
-SNOWFLAKE_ROLE=CARGOZEN_ROLE
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/cargozen
 
-JWT_SECRET_KEY=your-32-char-minimum-secret-key
+JWT_SECRET_KEY=your-super-secret-key-change-in-production-min-32-chars
+JWT_ALGORITHM=HS256
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
 JWT_REFRESH_TOKEN_EXPIRE_HOURS=24
 
-CORS_ORIGINS=http://localhost:5173
+APP_NAME=CargoZen
+APP_ENV=development
+DEBUG=true
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 
 ---
@@ -280,7 +292,7 @@ CORS_ORIGINS=http://localhost:5173
 ## 📝 Development Notes
 
 ### Adding a New Module
-1. Add Snowflake table to `database/01_schema.sql`
+1. Add schema or table definition to `database/01_schema.sql`
 2. Add Pydantic schemas to `backend/app/models/schemas.py`
 3. Add FastAPI router to `backend/app/api/routes/`
 4. Register router in `backend/app/main.py`

@@ -1,6 +1,13 @@
+from pathlib import Path
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings
 from typing import List
 from pydantic import field_validator
+
+base_dir = Path(__file__).resolve().parent.parent.parent
+env_path = base_dir / ".env"
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path)
 
 
 class Settings(BaseSettings):

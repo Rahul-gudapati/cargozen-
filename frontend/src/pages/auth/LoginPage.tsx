@@ -45,7 +45,7 @@ export default function LoginPage() {
       if (e.response?.data?.detail) {
         setErrorMsg(e.response.data.detail)
       } else if (e.message?.includes('Network Error') || e.message?.includes('ERR_CONNECTION_REFUSED')) {
-        setErrorMsg('Cannot connect to server. Make sure the backend is running on port 8000.')
+        setErrorMsg('Cannot connect to backend. Make sure the API is running on port 8000 and DATABASE_URL is set for PostgreSQL/Supabase.')
       } else {
         setErrorMsg(e.message || 'An unexpected error occurred. Please try again.')
       }
@@ -61,23 +61,21 @@ export default function LoginPage() {
       const res = await apiClient.get('/api/auth/health')
       const d = res.data
       const msgs: string[] = []
-      msgs.push(d.snowflake_connection ? '\u2713 Snowflake connected' : '\u2717 Snowflake NOT connected')
-      msgs.push(d.database_exists ? '\u2713 Database found' : '\u2717 Database missing')
-      msgs.push(d.auth_schema ? '\u2713 AUTH schema found' : '\u2717 AUTH schema missing')
+      msgs.push(d.database_connection ? '\u2713 Database connected' : '\u2717 Database NOT connected')
       msgs.push(d.users_table ? '\u2713 USERS table found' : '\u2717 USERS table missing')
       msgs.push(d.admin_user ? '\u2713 Admin user exists' : '\u2717 Admin user missing')
       if (d.details?.length) {
         msgs.push('\u2014')
         d.details.forEach((s: string) => msgs.push(s))
       }
-      const allGood = d.snowflake_connection && d.database_exists && d.auth_schema && d.users_table && d.admin_user
+      const allGood = d.database_connection && d.users_table && d.admin_user
       if (allGood && d.details?.some((s: string) => s.includes('VALID'))) {
         setSuccessMsg(msgs.join('\n'))
       } else {
         setErrorMsg(msgs.join('\n'))
       }
     } catch (err: unknown) {
-      setErrorMsg('Cannot reach backend at http://localhost:8000\n\nMake sure the API server is running.\nRun start.bat or start the backend manually.')
+      setErrorMsg('Cannot reach backend at http://localhost:8000\n\nMake sure the API server is running and connected to PostgreSQL/Supabase.\nRun start.bat or start the backend manually.')
     } finally {
       setLoading(false)
     }

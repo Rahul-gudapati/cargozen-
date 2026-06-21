@@ -21,6 +21,7 @@ def _get_pool() -> psycopg2.pool.SimpleConnectionPool:
             minconn=1,
             maxconn=10,
             dsn=settings.DATABASE_URL,
+            sslmode="require",
         )
         logger.info("PostgreSQL connection pool created")
     return _pool

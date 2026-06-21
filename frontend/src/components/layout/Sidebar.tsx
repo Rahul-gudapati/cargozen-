@@ -5,6 +5,7 @@ import {
   FileText, Settings, ChevronDown, ChevronRight, LogOut,
   Briefcase, Receipt, BookOpen, CreditCard, FileBarChart,
   Wrench, Users, Layers, Tag, Star, Anchor, ChevronLeft, ChevronRight as CR,
+  CalendarCheck, Box, HelpCircle,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useUIStore } from '@/store/uiStore'
@@ -48,6 +49,18 @@ const navItems: NavItem[] = [
       { label: 'Debit Notes',        icon: FileText,    path: '/transactions/debit-notes',     color: 'bg-ios-orange' },
       { label: 'Purchase Bills',     icon: FileText,    path: '/transactions/purchase-bills',  color: 'bg-ios-purple' },
       { label: 'Customs Export',     icon: Plane,       path: '/transactions/customs-export',  color: 'bg-ios-teal' },
+    ],
+  },
+  {
+    label: 'HRM', icon: Users, color: 'bg-ios-cyan',
+    children: [
+      { label: 'Employees',            icon: Users,        path: '/hr/employees',           color: 'bg-ios-blue' },
+      { label: 'Absence Management',   icon: CalendarCheck, path: '/hr/absence-management',  color: 'bg-ios-teal' },
+      { label: 'Asset Management',     icon: Box,          path: '/hr/asset-management',    color: 'bg-ios-purple' },
+      { label: 'Expenses',             icon: DollarSign,   path: '/hr/expenses',            color: 'bg-ios-orange' },
+      { label: 'Time Sheets',          icon: Clock,        path: '/hr/time-sheets',         color: 'bg-ios-pink' },
+      { label: 'ESS',                  icon: BookOpen,     path: '/hr/ess',                 color: 'bg-ios-gray' },
+      { label: 'Instructions',         icon: HelpCircle,   path: '/hr/instructions',        color: 'bg-ios-indigo' },
     ],
   },
   { label: 'Reports', icon: FileBarChart, path: '/reports', color: 'bg-ios-pink' },

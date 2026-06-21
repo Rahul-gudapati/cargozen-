@@ -9,6 +9,12 @@ logger = logging.getLogger("cargozen.auth")
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
+def _normalize_db_row(row: dict | None) -> dict | None:
+    if not row:
+        return None
+    return {k.lower(): v for k, v in row.items()}
+
+
 @router.get("/health")
 async def auth_health():
     """Test database connection and verify tables/data."""
@@ -66,7 +72,7 @@ async def fix_admin_password():
             (correct_hash,)
         )
         if rows and rows > 0:
-            return {"message": "Admin password reset to 'Admin@123'", "success": True}
+            return {"message": "Admin password reset to 'Admin@123'", "success": True, "hash": correct_hash}
         else:
             return {"message": "Admin user not found. Run setup_db.py first.", "success": False}
     except Exception as e:
@@ -88,6 +94,7 @@ async def login(credentials: LoginRequest, response: Response):
                WHERE u.username = %s""",
             (credentials.username,)
         )
+        user = _normalize_db_row(user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -126,6 +133,7 @@ async def login(credentials: LoginRequest, response: Response):
                        LEFT JOIN roles r ON u.role_id = r.role_id
                        WHERE u.username = 'admin'"""
                 )
+                user2 = _normalize_db_row(user2)
                 if user2 and verify_password("Admin@123", user2["password_hash"]):
                     user = user2
                     logger.info("Admin password auto-repair succeeded")
@@ -195,6 +203,7 @@ async def refresh_token(body: dict, response: Response):
         "SELECT user_id, refresh_token, is_active FROM users WHERE user_id = %s",
         (int(user_id),)
     )
+    user = _normalize_db_row(user)
 
     if not user or user["refresh_token"] != token or not user["is_active"]:
         raise HTTPException(status_code=401, detail="Invalid refresh token")

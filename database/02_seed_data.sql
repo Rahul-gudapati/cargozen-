@@ -1,10 +1,10 @@
 -- =============================================================
 -- CargoZen Seed Data
 -- =============================================================
-USE DATABASE CARGOZEN_DB;
+-- PostgreSQL / Supabase seed file; schema search_path is handled in the backend setup script.
+SET search_path = AUTH, public;
 
 -- AUTH Schema seed data
-USE SCHEMA AUTH;
 
 -- Roles
 INSERT INTO ROLES (ROLE_NAME, DESCRIPTION, IS_ACTIVE) VALUES
@@ -36,7 +36,7 @@ INSERT INTO ROLE_PERMISSIONS (ROLE_ID, MODULE, CAN_VIEW, CAN_CREATE, CAN_EDIT, C
 (4, 'REPORTS',        TRUE, FALSE, FALSE, FALSE);
 
 -- ADMIN Schema seed data
-USE SCHEMA ADMIN;
+SET search_path = ADMIN, public;
 
 -- Organization Groups
 INSERT INTO ORGANIZATION_GROUPS (GROUP_CODE, GROUP_NAME, GROUP_TYPE, IS_ACTIVE) VALUES
@@ -143,18 +143,18 @@ INSERT INTO COMMODITIES (COMMODITY_CODE, COMMODITY_NAME, HS_CODE, COMMODITY_GROU
 ('BOOK', 'Books & Publications', '4901', 'MEDIA', FALSE, TRUE),
 ('JEWL', 'Jewelry & Precious Metals', '7113', 'LUXURY', FALSE, TRUE);
 
--- System Settings (VARIANT column requires INSERT..SELECT with PARSE_JSON)
-INSERT INTO SYSTEM_SETTINGS (SETTING_KEY, SETTING_VALUE, SETTING_GROUP, DATA_TYPE, DESCRIPTION)
-SELECT 'company_name', PARSE_JSON('"CargoZen Logistics LLC"'), 'GENERAL', 'STRING', 'Company name'
-UNION ALL SELECT 'base_currency', PARSE_JSON('"USD"'), 'FINANCE', 'STRING', 'Base currency code'
-UNION ALL SELECT 'date_format', PARSE_JSON('"DD/MM/YYYY"'), 'GENERAL', 'STRING', 'Date display format'
-UNION ALL SELECT 'fiscal_year_start', PARSE_JSON('"01"'), 'FINANCE', 'STRING', 'Fiscal year start month (01-12)'
-UNION ALL SELECT 'auto_approve_orgs', PARSE_JSON('false'), 'ADMIN', 'BOOLEAN', 'Auto-approve new organizations'
-UNION ALL SELECT 'session_timeout_mins', PARSE_JSON('60'), 'SECURITY', 'NUMBER', 'Session timeout in minutes'
-UNION ALL SELECT 'max_login_attempts', PARSE_JSON('5'), 'SECURITY', 'NUMBER', 'Maximum failed login attempts'
-UNION ALL SELECT 'job_no_prefix', PARSE_JSON('"IMP-"'), 'TRANSACTIONS', 'STRING', 'Import job number prefix'
-UNION ALL SELECT 'payment_no_prefix', PARSE_JSON('"PAY-"'), 'TRANSACTIONS', 'STRING', 'Payment number prefix'
-UNION ALL SELECT 'receipt_no_prefix', PARSE_JSON('"RCP-"'), 'TRANSACTIONS', 'STRING', 'Receipt number prefix';
+-- System Settings
+INSERT INTO SYSTEM_SETTINGS (SETTING_KEY, SETTING_VALUE, SETTING_GROUP, DATA_TYPE, DESCRIPTION) VALUES
+('company_name', '"CargoZen Logistics LLC"'::jsonb, 'GENERAL', 'STRING', 'Company name'),
+('base_currency', '"USD"'::jsonb, 'FINANCE', 'STRING', 'Base currency code'),
+('date_format', '"DD/MM/YYYY"'::jsonb, 'GENERAL', 'STRING', 'Date display format'),
+('fiscal_year_start', '"01"'::jsonb, 'FINANCE', 'STRING', 'Fiscal year start month (01-12)'),
+('auto_approve_orgs', 'false'::jsonb, 'ADMIN', 'BOOLEAN', 'Auto-approve new organizations'),
+('session_timeout_mins', '60'::jsonb, 'SECURITY', 'NUMBER', 'Session timeout in minutes'),
+('max_login_attempts', '5'::jsonb, 'SECURITY', 'NUMBER', 'Maximum failed login attempts'),
+('job_no_prefix', '"IMP-"'::jsonb, 'TRANSACTIONS', 'STRING', 'Import job number prefix'),
+('payment_no_prefix', '"PAY-"'::jsonb, 'TRANSACTIONS', 'STRING', 'Payment number prefix'),
+('receipt_no_prefix', '"RCP-"'::jsonb, 'TRANSACTIONS', 'STRING', 'Receipt number prefix');
 
 -- Default Charges (preset charge amounts per job type / mode)
 INSERT INTO DEFAULT_CHARGES (CHARGE_ID, JOB_TYPE, TRANSPORT_MODE, AMOUNT, CURRENCY, IS_ACTIVE) VALUES

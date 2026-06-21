@@ -1,6 +1,6 @@
 """
 Comprehensive login tests for CargoZen auth endpoints.
-Mocks the Snowflake database layer so tests run without a live connection.
+Mocks the database layer so tests run without a live connection.
 
 Run:  cd backend && python -m pytest tests/test_login.py -v
 """
@@ -163,7 +163,7 @@ class TestLoginEndpoint:
         res = client.post("/api/auth/login", json={"username": "admin", "password": "Admin@123"})
         assert res.status_code == 503
 
-    @patch(f"{DB_MODULE}.execute_one", side_effect=ConnectionError("Snowflake login failed"))
+    @patch(f"{DB_MODULE}.execute_one", side_effect=ConnectionError("Database connection failed"))
     def test_login_db_connection_error_503(self, mock_query):
         res = client.post("/api/auth/login", json={"username": "admin", "password": "Admin@123"})
         assert res.status_code == 503
@@ -275,6 +275,7 @@ class TestCheckDatabase:
         from app.main import _check_database
         good_hash = get_password_hash("Admin@123")
         mock_one.side_effect = [
+            {"OK": 1},                                     # connectivity check
             {"CNT": "5"},                                 # roles count
             {"USER_ID": "1", "USERNAME": "admin", "PASSWORD_HASH": good_hash},
         ]

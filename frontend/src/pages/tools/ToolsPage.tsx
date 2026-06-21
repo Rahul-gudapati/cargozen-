@@ -24,7 +24,7 @@ export default function ToolsPage() {
     try {
       const res = await apiClient.get('/api/auth/health')
       const d = res.data
-      const ok = d.snowflake_connection && d.database_exists && d.auth_schema && d.users_table
+      const ok = d.database_connection && d.users_table && d.admin_user
       toast.success(ok ? '✓ All systems healthy' : '⚠ Issues detected — check console', { duration: 5000 })
       console.table(d)
     } catch {
@@ -73,7 +73,7 @@ export default function ToolsPage() {
     [
       {
         label: 'System Health',
-        description: 'Run diagnostics on Snowflake connection and schema',
+        description: 'Run diagnostics on API and PostgreSQL/Supabase connection health',
         icon: Database,
         color: 'bg-ios-teal',
         action: runDiagnostics,

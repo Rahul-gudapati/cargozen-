@@ -5,7 +5,7 @@ Set-Location $PSScriptRoot\backend
 
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
-    Write-Host "Created .env from .env.example - Please configure Snowflake credentials!" -ForegroundColor Yellow
+    Write-Host "Created .env from .env.example - Please configure DATABASE_URL and JWT settings!" -ForegroundColor Yellow
 }
 
 if (-not (Test-Path "venv")) {

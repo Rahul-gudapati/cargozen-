@@ -155,6 +155,70 @@ export interface VendorContract {
   status: string
 }
 
+export interface Employee {
+  employee_id: number
+  employee_code: string
+  first_name: string
+  last_name: string
+  email?: string
+  phone?: string
+  department?: string
+  role?: string
+  manager_id?: number
+  manager_name?: string
+  date_of_joining?: string
+  status: string
+  is_active: boolean
+}
+
+export interface Asset {
+  asset_id: number
+  asset_code: string
+  asset_name: string
+  asset_type?: string
+  serial_number?: string
+  assigned_to?: number
+  assigned_to_name?: string
+  status: string
+  purchase_date?: string
+  is_active: boolean
+}
+
+export interface Absence {
+  absence_id: number
+  employee_id: number
+  employee_name?: string
+  leave_type: string
+  start_date: string
+  end_date: string
+  status: string
+  reason?: string
+}
+
+export interface Expense {
+  expense_id: number
+  expense_no: string
+  employee_id: number
+  employee_name?: string
+  expense_type: string
+  expense_date: string
+  amount: number
+  currency: string
+  status: string
+  description?: string
+}
+
+export interface TimeSheet {
+  timesheet_id: number
+  timesheet_no: string
+  employee_id: number
+  employee_name?: string
+  week_start: string
+  submitted_date?: string
+  status: string
+  notes?: string
+}
+
 // ========================
 // Transaction Types
 // ========================
